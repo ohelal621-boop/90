@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>خطة عمر - بكالوريا 2026</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body {
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    color: #fff;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  
+  h1 { text-align: center; margin-bottom: 10px; font-size: 2.2em;
+    background: linear-gradient(90deg, #00c6ff, #0072ff, #00c6ff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; }
+  .subtitle { text-align: center; color: #aaa; margin-bottom: 25px; font-size: 1em; }
+  
+  .card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(10px);
+  }
+  .card h2 { margin-bottom: 15px; color: #00c6ff; font-size: 1.3em; }
+  
+  label { display: block; margin: 10px 0 5px; color: #ccc; font-size: 0.9em; }
+  input, select {
+    width: 100%; padding: 10px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(0,0,0,0.3); color: #fff; font-size: 1em;
+  }
+  input:focus, select:focus { outline: none; border-color: #00c6ff; }
+  
+  .subject-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .subject-row.full { grid-template-columns: 1fr; }
+  
+  button {
+    padding: 12px 24px; border: none; border-radius: 10px;
+    background: linear-gradient(90deg, #0072ff, #00c6ff);
+    color: #fff; font-size: 1em; font-weight: bold; cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-top: 10px;
+  }
+  button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,198,255,0.3); }
+  button:active { transform: translateY(0); }
+  button.danger { background: linear-gradient(90deg, #ff416c, #ff4b2b); }
+  button.success { background: linear-gradient(90deg, #11998e, #38ef7d); }
+  
+  /* Countdown */
+  .countdown {
+    display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;
+    margin: 15px 0;
+  }
+  .cd-box {
+    background: rgba(0,198,255,0.1);
+    border: 1px solid rgba(0,198,255,0.3);
+    border-radius: 12px; padding: 15px 20px; text-align: center; min-width: 80px;
+  }
+  .cd-box .num { font-size: 2em; font-weight: bold; color: #00c6ff; }
+  .cd-box .lbl { font-size: 0.8em; color: #aaa; }
+  
+  /* Progress */
+  .progress-bar {
+    height: 20px; background: rgba(255,255,255,0.1);
+    border-radius: 10px; overflow: hidden; margin: 10px 0;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, #11998e, #38ef7d);
+    transition: width 0.5s; border-radius: 10px;
+  }
+  .progress-text { text-align: center; color: #ccc; font-size: 0.9em; }
+  
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 15px; }
+  .stat-box {
+    background: rgba(0,198,255,0.1);
+    border: 1px solid rgba(0,198,255,0.2);
+    border-radius: 12px; padding: 15px; text-align: center;
+  }
+  .stat-box .num { font-size: 1.8em; font-weight: bold; color: #00c6ff; }
+  .stat-box .lbl { font-size: 0.8em; color: #aaa; margin-top: 5px; }
+  
+  /* Quote */
+  .quote-box {
+    background: linear-gradient(135deg, rgba(0,198,255,0.15), rgba(0,114,255,0.15));
+    border-right: 4px solid #00c6ff;
+    border-radius: 12px; padding: 20px; text-align: center;
+    min-height: 80px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.1em; line-height: 1.6; font-style: italic;
+    transition: opacity 0.5s;
+  }
+  
+  /* Tasks */
+  .task-item {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px; padding: 12px; margin-bottom: 8px;
+    border-right: 3px solid #00c6ff;
+  }
+  .task-item.done { opacity: 0.5; border-right-color: #38ef7d; }
+  .task-item.done .task-name { text-decoration: line-through; }
+  .task-item.late { border-right-color: #ff4b2b; }
+  .task-check {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid #00c6ff; cursor: pointer; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: transparent; color: transparent; font-size: 0.8em;
+  }
+  .task-check.checked { background: #38ef7d; border-color: #38ef7d; color: #000; }
+  .task-info { flex: 1; }
+  .task-name { font-weight: bold; }
+  .task-meta { font-size: 0.8em; color: #aaa; margin-top: 3px; }
+  .subject-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 6px;
+    font-size: 0.75em; margin-left: 5px;
+  }
+  
+  .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab {
+    padding: 10px 20px; border-radius: 10px; cursor: pointer;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    transition: all 0.2s; font-weight: bold;
+  }
+  .tab.active { background: linear-gradient(90deg, #0072ff, #00c6ff); border-color: transparent; }
+  .tab:hover { background: rgba(0,198,255,0.2); }
+  
+  .hidden { display: none !important; }
+  
+  .alert {
+    background: rgba(255,75,43,0.15); border: 1px solid rgba(255,75,43,0.4);
+    border-radius: 10px; padding: 15px; margin: 10px 0; color: #ff8a7a;
+  }
+  .alert.info { background: rgba(0,198,255,0.1); border-color: rgba(0,198,255,0.3); color: #7ad4ff; }
+  
+  .note-item {
+    background: rgba(255,255,255,0.05); border-radius: 10px;
+    padding: 12px; margin-bottom: 8px; border-right: 3px solid #ffd93d;
+  }
+  .note-item .note-date { font-size: 0.8em; color: #aaa; }
+  
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #38ef7d; color: #000; padding: 12px 24px; border-radius: 10px;
+    font-weight: bold; opacity: 0; transition: opacity 0.3s; z-index: 1000;
+  }
+  .toast.show { opacity: 1; }
+  
+  @media (max-width: 600px) {
+    .subject-row { grid-template-columns: 1fr; }
+    .cd-box { padding: 10px 14px; min-width: 60px; }
+    .cd-box .num { font-size: 1.5em; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🚀 خطة عمر - بكالوريا</h1>
+  <p class="subtitle">نظامك الشخصي للمذاكرة والتحفيز</p>
+
+  <!-- Tabs -->
+  <div class="tabs" id="tabs">
+    <div class="tab active" data-tab="setup">⚙️ الإعداد</div>
+    <div class="tab" data-tab="plan">📅 خطتي</div>
+    <div class="tab" data-tab="motivate">🔥 التحفيز</div>
+    <div class="tab" data-tab="notes">📝 الملاحظات</div>
+  </div>
+
+  <!-- SETUP TAB -->
+  <div id="setup" class="tab-content">
+    <div class="card">
+      <h2>⚙️ إعداد الخطة</h2>
+      <label>تاريخ بداية المذاكرة</label>
+      <input type="date" id="startDate">
+      <label>تاريخ نهاية المنهج (الشهر اللي عايز تخلص فيه)</label>
+      <input type="date" id="endDate">
+      <label>تاريخ الامتحان (للعداد التنازلي)</label>
+      <input type="date" id="examDate">
+      <label>الساعات المتاحة يومياً</label>
+      <input type="number" id="dailyHours" min="1" max="24" value="4">
+    </div>
+    
+    <div class="card">
+      <h2>📚 المواد (عدد الدروس)</h2>
+      <div class="subject-row">
+        <div><label>عربي</label><input type="number" id="arabicLessons" min="0" value="20"></div>
+        <div><label>إنجليزي</label><input type="number" id="englishLessons" min="0" value="15"></div>
+      </div>
+      <div class="subject-row">
+        <div><label>تاريخ</label><input type="number" id="historyLessons" min="0" value="10"></div>
+        <div><label>فيزياء</label><input type="number" id="physicsLessons" min="0" value="12"></div>
+      </div>
+      <button onclick="saveSettings()">💾 حفظ الإعدادات وتوليد الخطة</button>
+      <button class="danger" onclick="resetAll()">🗑️ مسح كل البيانات</button>
+    </div>
+  </div>
+
+  <!-- PLAN TAB -->
+  <div id="plan" class="tab-content hidden">
+    <div class="card">
+      <h2>⏳ العداد التنازلي للامتحان</h2>
+      <div class="countdown" id="countdown"></div>
+    </div>
+    
+    <div class="card">
+      <h2>📊 تقدمك</h2>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <p class="progress-text" id="progressText">0%</p>
+      <div class="stats" style="margin-top:15px">
+        <div class="stat-box"><div class="num" id="statPoints">0</div><div class="lbl">نقاط</div></div>
+        <div class="stat-box"><div class="num" id="statDone">0</div><div class="lbl">مهام مكتملة</div></div>
+        <div class="stat-box"><div class="num" id="statLate">0</div><div class="lbl">مهام متأخرة</div></div>
+        <div class="stat-box"><div class="num" id="statStreak">0</div><div class="lbl">أيام متتالية</div></div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <h2>📅 مهام النهاردة</h2>
+      <div id="todayTasks"></div>
+    </div>
+    
+    <div class="card">
+      <h2>📋 كل المهام</h2>
+      <div id="allTasks" style="max-height:400px;overflow-y:auto"></div>
+    </div>
+  </div>
+
+  <!-- MOTIVATE TAB -->
+  <div id="motivate" class="tab-content hidden">
+    <div class="card">
+      <h2>🔥 جرعة تحفيز</h2>
+      <div class="quote-box" id="quoteBox">جاري التحميل...</div>
+    </div>
+    <div class="card">
+      <h2>🏆 إنجازاتك</h2>
+      <div id="achievements"></div>
+    </div>
+  </div>
+
+  <!-- NOTES TAB -->
+  <div id="notes" class="tab-content hidden">
+    <div class="card">
+      <h2>📝 ملاحظات ذكية</h2>
+      <p style="color:#aaa;margin-bottom:15px;font-size:0.9em">
+        هنا بيظهرلك إيه اللي هيحصل لو أجّلت مهمة، وتحذيرات التأجيل.
+      </p>
+      <div id="smartNotes"></div>
+    </div>
+    <div class="card">
+      <h2>✍️ ملاحظاتك الشخصية</h2>
+      <textarea id="personalNote" rows="3" style="width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.3);color:#fff;font-family:inherit" placeholder="اكتب ملاحظة..."></textarea>
+      <button onclick="saveNote()">➕ إضافة ملاحظة</button>
+      <div id="personalNotesList" style="margin-top:15px"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ================== DATA ==================
+const SUBJECTS = {
+  arabic: { name: 'عربي', color: '#ff6b6b' },
+  english: { name: 'إنجليزي', color: '#4ecdc4' },
+  history: { name: 'تاريخ', color: '#ffe66d' },
+  physics: { name: 'فيزياء', color: '#a29bfe' }
+};
+
+let state = {
+  settings: null,
+  tasks: [],
+  personalNotes: [],
+  achievements: [],
+  lastVisit: null
+};
+
+function load() {
+  const raw = localStorage.getItem('omar_plan');
+  if (raw) {
+    try { state = JSON.parse(raw); } catch(e) {}
+  }
+}
+function save() {
+  localStorage.setItem('omar_plan', JSON.stringify(state));
+}
+
+// ================== QUOTES ==================
+const QUOTES = [
+  "يا عمر، إنجاز النهاردة هو نجاح بكرة. متسيبش حاجة لبكرة! 💪",
+  "عمر، البكالوريا مش وحش... الوحش هو إنك تسيبها لبكرة وتقول 'لسه بدري' 😅",
+  "يا عمر، لو ذاكرت دلوقتي هتبقى بطل، ولو سبتها هتبقى بطل بس في التسويف 🦸",
+  "عمر، كل درس بتخلصه = خطوة أقرب للامتحان. متوقفش! 🚀",
+  "يا عمر، الفيزياء مش صعبة... إنت بس لسه مصحّبتش 😂",
+  "عمر، الإنجليزي محتاج كلمات، والتاريخ محتاج تواريخ، وإنت محتاج تبدأ! 📚",
+  "يا عمر، النهاردة اللي هتذاكره هو اللي هيخلّصك. متفوتش الفرصة! 🔥",
+  "عمر، لو كل يوم ذاكرت ساعتين بس، في شهر هتكون خلّصت اللي غيرك بيعمله في 3 شهور! ⏰",
+  "يا عمر، متخليش 'بعدين' تخليك تذاكر ليلة الامتحان وتقول 'يا ريتني' 😅",
+  "عمر، العربي مش بس كلام... العربي هو اللي هيرفعلك مجموعك! 📖",
+  "يا عمر، كل مهمة بتخلصها = +10 نقط. أنت بتبني مستقبلك نقطة نقطة! 🎯",
+  "عمر، لو حسيت إنك تعبان، افتكر إن الامتحان مش هيستناك. كمّل! 💪",
+  "يا عمر، التسويف بياخد وقت أكتر من المذاكرة نفسها. متصدقش دماغك لما تقولك 'خد بريك' 😂",
+  "عمر، إنت أقوى من إنك تستسلم لمكالمة أو فيديو. ركّز على هدفك! 🎯",
+  "يا عمر، البكالوريا سنة وتعدي. استحمل وذاكر وهتبقى فخور بنفسك! 🏆",
+  "عمر، لو خلّصت كل مهام النهاردة، هتبقى أسطورة في نظر نفسك. ابقى أسطورة! 🌟",
+  "يا عمر، الفيزياء بتفهم، والتاريخ بيتحفظ، والإنجليزي بيتكلم... وإنت بتقدر! 💥",
+  "عمر، متقارنش نفسك بحد. قارن نفسك بنفسك امبارح. لو أحسن، إنت كسبان! 📈",
+  "يا عمر، كل يوم بتذاكر فيه هو يوم بتقرّب فيه من حلمك. متضيّعش الأيام! ⏳",
+  "عمر، لو الدنيا زحمة ومشغلاك، افتكر إنك بتذاكر لنفسك مش لغيرك. كمّل! 💙"
+];
+
+function rotateQuote() {
+  const box = document.getElementById('quoteBox');
+  if (!box) return;
+  const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+  box.style.opacity = 0;
+  setTimeout(() => {
+    box.textContent = q;
+    box.style.opacity = 1;
+  }, 300);
+}
+
+// ================== ACHIEVEMENTS ==================
+const ACHIEVEMENTS = [
+  { id: 'first', name: '🎯 أول مهمة', desc: 'خلّصت أول مهمة', check: s => s.tasks.filter(t=>t.done).length >= 1 },
+  { id: 'five', name: '🔥 خمسة مهام', desc: 'خلّصت 5 مهام', check: s => s.tasks.filter(t=>t.done).length >= 5 },
+  { id: 'ten', name: '⭐ عشر مهام', desc: 'خلّصت 10 مهام', check: s => s.tasks.filter(t=>t.done).length >= 10 },
+  { id: 'all', name: '🏆 المنهج كامل', desc: 'خلّصت كل المهام', check: s => s.tasks.length>0 && s.tasks.every(t=>t.done) },
+  { id: 'points50', name: '💰 50 نقطة', desc: 'جمعت 50 نقطة', check: s => (s.tasks.filter(t=>t.done).length*10) >= 50 },
+  { id: 'points100', name: '💎 100 نقطة', desc: 'جمعت 100 نقطة', check: s => (s.tasks.filter(t=>t.done).length*10) >= 100 },
+  { id: 'nolate', name: '🛡️ من غير تأجيل', desc: 'يوم كامل بدون مهام متأخرة', check: s => s.tasks.length>0 && !s.tasks.some(t=>!t.done && new Date(t.date) < new Date(new Date().toDateString())) },
+];
+
+function checkAchievements() {
+  let changed = false;
+  ACHIEVEMENTS.forEach(a => {
+    if (!state.achievements.includes(a.id) && a.check(state)) {
+      state.achievements.push(a.id);
+      changed = true;
+      showToast('🏆 إنجاز جديد: ' + a.name);
+    }
+  });
+  if (changed) save();
+}
+
+// ================== SETTINGS ==================
+function saveSettings() {
+  const start = document.getElementById('startDate').value;
+  const end = document.getElementById('endDate').value;
+  const exam = document.getElementById('examDate').value;
+  const hours = parseInt(document.getElementById('dailyHours').value);
+  
+  if (!start || !end || !exam) { showToast('⚠️ املأ كل التواريخ'); return; }
+  if (new Date(end) <= new Date(start)) { showToast('⚠️ تاريخ النهاية لازم بعد البداية'); return; }
+  
+  const lessons = {
+    arabic: parseInt(document.getElementById('arabicLessons').value) || 0,
+    english: parseInt(document.getElementById('englishLessons').value) || 0,
+    history: parseInt(document.getElementById('historyLessons').value) || 0,
+    physics: parseInt(document.getElementById('physicsLessons').value) || 0
+  };
+  
+  state.settings = { start, end, exam, hours, lessons };
+  generatePlan();
+  save();
+  showToast('✅ تم حفظ الإعدادات وتوليد الخطة');
+  switchTab('plan');
+}
+
+function generatePlan() {
+  const { start, end, hours, lessons } = state.settings;
+  const startDate = new Date(start);
+  const endDate = new Date(end);
+  const totalDays = Math.ceil((endDate - startDate) / (1000*60*60*24)) + 1;
+  
+  // إجمالي الدروس
+  const totalLessons = Object.values(lessons).reduce((a,b) => a+b, 0);
+  if (totalLessons === 0) { state.tasks = []; return; }
+  
+  // دروس في اليوم (تقريبياً)
+  const lessonsPerDay = totalLessons / totalDays;
+  
+  // نقسم كل مادة على الأيام بناءً على نسبتها
+  const tasks = [];
+  const subjectKeys = Object.keys(lessons);
+  
+  // نوزع كل مادة على الأيام المخصصة لها
+  subjectKeys.forEach(sub => {
+    const count = lessons[sub];
+    if (count === 0) return;
+    for (let i = 0; i < count; i++) {
+      // نحدد اليوم بناءً على الترتيب
+      const dayIndex = Math.floor(i / (count / totalDays));
+      const taskDate = new Date(startDate);
+      taskDate.setDate(startDate.getDate() + Math.min(dayIndex, totalDays - 1));
+      tasks.push({
+        id: sub + '_' + i,
+        subject: sub,
+        name: `درس ${i+1} - ${SUBJECTS[sub].name}`,
+        date: taskDate.toISOString().split('T')[0],
+        done: false,
+        doneAt: null
+      });
+    }
+  });
+  
+  // ترتيب المهام حسب التاريخ
+  tasks.sort((a,b) => a.date.localeCompare(b.date));
+  state.tasks = tasks;
+}
+
+// ================== RENDER ==================
+function renderAll() {
+  renderCountdown();
+  renderProgress();
+  renderTodayTasks();
+  renderAllTasks();
+  renderAchievements();
+  renderSmartNotes();
+  renderPersonalNotes();
+}
+
+function renderCountdown() {
+  const el = document.getElementById('countdown');
+  if (!el) return;
+  if (!state.settings) { el.innerHTML = '<p style="color:#aaa">حدد الإعدادات الأول</p>'; return; }
+  
+  const exam = new Date(state.settings.exam);
+  const now = new Date();
+  const diff = exam - now;
+  if (diff <= 0) { el.innerHTML = '<p style="color:#38ef7d;font-size:1.5em">🎉 يوم الامتحان! بالتوفيق يا عمر</p>'; return; }
+  
+  const days = Math.floor(diff / (1000*60*60*24));
+  const hours = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+  const mins = Math.floor((diff % (1000*60*60)) / (1000*60));
+  const secs = Math.floor((diff % (1000*60)) / 1000);
+  
+  el.innerHTML = `
+    <div class="cd-box"><div class="num">${days}</div><div class="lbl">يوم</div></div>
+    <div class="cd-box"><div class="num">${hours}</div><div class="lbl">ساعة</div></div>
+    <div class="cd-box"><div class="num">${mins}</div><div class="lbl">دقيقة</div></div>
+    <div class="cd-box"><div class="num">${secs}</div><div class="lbl">ثانية</div></div>
+  `;
+}
+
+function renderProgress() {
+  const total = state.tasks.length;
+  const done = state.tasks.filter(t => t.done).length;
+  const pct = total ? Math.round((done/total)*100) : 0;
+  
+  const fill = document.getElementById('progressFill');
+  const text = document.getElementById('progressText');
+  if (fill) fill.style.width = pct + '%';
+  if (text) text.textContent = `${pct}% (${done}/${total} مهمة)`;
+  
+  const points = done * 10;
+  const set = (id, v) => { const e = document.getElementById(id); if(e) e.textContent = v; };
+  set('statPoints', points);
+  set('statDone', done);
+  
+  const today = new Date().toISOString().split('T')[0];
+  const late = state.tasks.filter(t => !t.done && t.date < today).length;
+  set('statLate', late);
+  
+  // streak: عدد الأيام اللي خلص فيها مهام متتالية
+  const doneDates = [...new Set(state.tasks.filter(t=>t.done).map(t=>t.date))].sort();
+  let streak = 0;
+  let check = new Date();
+  for (let i = 0; i < 60; i++) {
+    const d = check.toISOString().split('T')[0];
+    if (doneDates.includes(d)) { streak++; check.setDate(check.getDate()-1); }
+    else break;
+  }
+  set('statStreak', streak);
+}
+
+function renderTodayTasks() {
+  const el = document.getElementById('todayTasks');
+  if (!el) return;
+  const today = new Date().toISOString().split('T')[0];
+  const todayTasks = state.tasks.filter(t => t.date === today);
+  
+  if (todayTasks.length === 0) {
+    el.innerHTML = '<p style="color:#aaa">مفيش مهام النهاردة 🎉 (أو مفيش خطة لسه)</p>';
+    return;
+  }
+  el.innerHTML = todayTasks.map(t => renderTaskHTML(t)).join('');
+}
+
+function renderAllTasks() {
+  const el = document.getElementById('allTasks');
+  if (!el) return;
+  if (state.tasks.length === 0) { el.innerHTML = '<p style="color:#aaa">مفيش مهام. حدد الإعدادات وولّد الخطة.</p>'; return; }
+  
+  // ترتيب حسب التاريخ
+  const sorted = [...state.tasks].sort((a,b) => a.date.localeCompare(b.date));
+  el.innerHTML = sorted.map(t => renderTaskHTML(t)).join('');
+}
+
+function renderTaskHTML(t) {
+  const today = new Date().toISOString().split('T')[0];
+  const isLate = !t.done && t.date < today;
+  const sub = SUBJECTS[t.subject];
+  return `
+    <div class="task-item ${t.done ? 'done' : ''} ${isLate ? 'late' : ''}">
+      <div class="task-check ${t.done ? 'checked' : ''}" onclick="toggleTask('${t.id}')">${t.done ? '✓' : ''}</div>
+      <div class="task-info">
+        <div class="task-name">${t.name}</div>
+        <div class="task-meta">
+          <span class="subject-badge" style="background:${sub.color}22;color:${sub.color}">${sub.name}</span>
+          📅 ${t.date}
+          ${isLate ? ' <span style="color:#ff4b2b">⚠️ متأخرة</span>' : ''}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function toggleTask(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  t.done = !t.done;
+  t.doneAt = t.done ? new Date().toISOString() : null;
+  save();
+  renderAll();
+  checkAchievements();
+  if (t.done) showToast('✅ +10 نقاط! يسطا إنت أسطورة');
+}
+
+function renderAchievements() {
+  const el = document.getElementById('achievements');
+  if (!el) return;
+  el.innerHTML = ACHIEVEMENTS.map(a => {
+    const unlocked = state.achievements.includes(a.id);
+    return `
+      <div class="task-item ${unlocked ? '' : 'done'}" style="border-right-color:${unlocked?'#38ef7d':'#555'}">
+        <div style="font-size:1.5em">${unlocked ? '🏆' : '🔒'}</div>
+        <div class="task-info">
+          <div class="task-name">${a.name}</div>
+          <div class="task-meta">${a.desc}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderSmartNotes() {
+  const el = document.getElementById('smartNotes');
+  if (!el) return;
+  if (!state.settings || state.tasks.length === 0) {
+    el.innerHTML = '<p style="color:#aaa">حدد الإعدادات الأول عشان تشوف التحذيرات.</p>';
+    return;
+  }
+  
+  const today = new Date().toISOString().split('T')[0];
+  const lateTasks = state.tasks.filter(t => !t.done && t.date < today);
+  const endDate = state.settings.end;
+  
+  let html = '';
+  
+  if (lateTasks.length === 0) {
+    html += `<div class="alert info">✅ عاش يا عمر! مفيش مهام متأخرة. كمّل كده!</div>`;
+  } else {
+    html += `<div class="alert">⚠️ عندك <b>${lateTasks.length}</b> مهمة متأخرة. لو سبتههم كده:</div>`;
+    // كل مادة متأخرة
+    const bySub = {};
+    lateTasks.forEach(t => {
+      bySub[t.subject] = (bySub[t.subject] || 0) + 1;
+    });
+    Object.keys(bySub).forEach(sub => {
+      const remaining = state.tasks.filter(t => t.subject === sub && !t.done).length;
+      const daysLeft = Math.ceil((new Date(endDate) - new Date()) / (1000*60*60*24));
+      const perDay = daysLeft > 0 ? (remaining / daysLeft).toFixed(1) : remaining;
+      html += `<div class="note-item">
+        <b>${SUBJECTS[sub].name}:</b> ${bySub[sub]} مهمة متأخرة. 
+        لو أجلتهم، هتحتاج تذاكر <b>${perDay}</b> درس/يوم عشان تخلص في الوقت. 
+        ${daysLeft > 0 ? `فاضل ${daysLeft} يوم.` : '⚠️ الوقت خلص!'}
+      </div>`;
+    });
+  }
+  
+  // حساب لو التأجيل استمر
+  const daysLeft = Math.ceil((new Date(endDate) - new Date()) / (1000*60*60*24));
+  const remaining = state.tasks.filter(t => !t.done).length;
+  if (daysLeft > 0 && remaining > 0) {
+    const needed = (remaining / daysLeft).toFixed(1);
+    const available = state.settings.hours;
+    html += `<div class="note-item" style="border-right-color:#00c6ff">
+      📊 <b>تحليل:</b> فاضل ${remaining} مهمة و ${daysLeft} يوم. 
+      محتاج تخلص <b>${needed}</b> مهمة/يوم. 
+      عندك ${available} ساعة متاحة يومياً. 
+      ${needed > available ? '⚠️ ممكن تحتاج تزود ساعاتك!' : '✅ الخطة ممكنة!'}
+    </div>`;
+  }
+  
+  el.innerHTML = html;
+}
+
+function renderPersonalNotes() {
+  const el = document.getElementById('personalNotesList');
+  if (!el) return;
+  if (!state.personalNotes || state.personalNotes.length === 0) {
+    el.innerHTML = '<p style="color:#aaa;font-size:0.9em">مفيش ملاحظات شخصية لسه.</p>';
+    return;
+  }
+  el.innerHTML = state.personalNotes.map((n, i) => `
+    <div class="note-item">
+      <div class="note-date">${n.date}</div>
+      <div>${n.text}</div>
+    </div>
+  `).join('');
+}
+
+function saveNote() {
+  const ta = document.getElementById('personalNote');
+  const text = ta.value.trim();
+  if (!text) return;
+  if (!state.personalNotes) state.personalNotes = [];
+  state.personalNotes.unshift({ text, date: new Date().toLocaleString('ar-EG') });
+  ta.value = '';
+  save();
+  renderPersonalNotes();
+  showToast('📝 اتحفظت الملاحظة');
+}
+
+// ================== UI ==================
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+  const el = document.getElementById(name);
+  if (el) el.classList.remove('hidden');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function resetAll() {
+  if (!confirm('متأكد؟ هتمسح كل حاجة (الإعدادات + المهام + النقاط)')) return;
+  state = { settings: null, tasks: [], personalNotes: [], achievements: [], lastVisit: null };
+  save();
+  location.reload();
+}
+
+// ================== INIT ==================
+function init() {
+  load();
+  
+  // Tabs
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => switchTab(t.dataset.tab));
+  });
+  
+  // Load settings into inputs
+  if (state.settings) {
+    document.getElementById('startDate').value = state.settings.start;
+    document.getElementById('endDate').value = state.settings.end;
+    document.getElementById('examDate').value = state.settings.exam;
+    document.getElementById('dailyHours').value = state.settings.hours;
+    const l = state.settings.lessons;
+    document.getElementById('arabicLessons').value = l.arabic;
+    document.getElementById('englishLessons').value = l.english;
+    document.getElementById('historyLessons').value = l.history;
+    document.getElementById('physicsLessons').value = l.physics;
+    switchTab('plan');
+  } else {
+    switchTab('setup');
+  }
+  
+  renderAll();
+  rotateQuote();
+  setInterval(rotateQuote, 10000); // كل 10 ثواني
+  setInterval(renderCountdown, 1000);
+  setInterval(renderSmartNotes, 30000);
+  
+  checkAchievements();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
