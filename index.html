@@ -4,259 +4,455 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>خطة عمر - بكالوريا 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  :root {
+    --gold: #d4af37;
+    --gold-light: #f5d76e;
+    --gold-dark: #b8860b;
+    --black: #0a0a0a;
+    --black-soft: #1a1a1a;
+    --black-card: #151515;
+    --border: rgba(212,175,55,0.25);
+  }
   body {
-    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
-    color: #fff;
+    background: linear-gradient(135deg, #000 0%, #0a0a0a 50%, #111 100%);
+    color: #e8e8e8;
     min-height: 100vh;
     padding: 20px;
   }
-  .container { max-width: 1100px; margin: 0 auto; }
-  
-  h1 { text-align: center; margin-bottom: 10px; font-size: 2.2em;
-    background: linear-gradient(90deg, #00c6ff, #0072ff, #00c6ff);
+  .container { max-width: 1300px; margin: 0 auto; }
+
+  /* ===== HEADER ===== */
+  h1 {
+    text-align: center; margin-bottom: 8px; font-size: 2.3em;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold));
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    background-clip: text; }
-  .subtitle { text-align: center; color: #aaa; margin-bottom: 25px; font-size: 1em; }
-  
+    background-clip: text;
+    letter-spacing: 1px;
+  }
+  .subtitle { text-align: center; color: #999; margin-bottom: 20px; font-size: 1em; }
+
+  /* ===== LIVE CLOCK ===== */
+  .live-clock {
+    text-align: center; margin-bottom: 20px;
+    padding: 12px 20px;
+    background: rgba(212,175,55,0.08);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: inline-block;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .live-clock .time {
+    font-size: 1.8em; font-weight: bold; color: var(--gold);
+    font-family: 'Courier New', monospace;
+    letter-spacing: 2px;
+  }
+  .live-clock .date { font-size: 0.85em; color: #aaa; margin-top: 3px; }
+  .live-clock .tz { font-size: 0.75em; color: var(--gold-dark); }
+
+  /* ===== LAYOUT ===== */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 950px) {
+    .main-layout { grid-template-columns: 1fr; }
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    position: sticky; top: 20px;
+    display: flex; flex-direction: column; gap: 15px;
+  }
+  .sidebar-card {
+    background: var(--black-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .sidebar-card h3 {
+    color: var(--gold); font-size: 1em; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+
+  /* ===== CARDS ===== */
   .card {
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1);
+    background: var(--black-card);
+    border: 1px solid var(--border);
     border-radius: 16px;
     padding: 20px;
     margin-bottom: 20px;
-    backdrop-filter: blur(10px);
   }
-  .card h2 { margin-bottom: 15px; color: #00c6ff; font-size: 1.3em; }
-  
-  label { display: block; margin: 10px 0 5px; color: #ccc; font-size: 0.9em; }
-  input, select {
+  .card h2 { margin-bottom: 15px; color: var(--gold); font-size: 1.3em; }
+
+  /* ===== FORM ===== */
+  label { display: block; margin: 10px 0 5px; color: #bbb; font-size: 0.88em; }
+  input, select, textarea {
     width: 100%; padding: 10px; border-radius: 8px;
-    border: 1px solid rgba(255,255,255,0.2);
-    background: rgba(0,0,0,0.3); color: #fff; font-size: 1em;
+    border: 1px solid rgba(212,175,55,0.2);
+    background: rgba(0,0,0,0.4); color: #eee; font-size: 0.95em;
   }
-  input:focus, select:focus { outline: none; border-color: #00c6ff; }
-  
-  .subject-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-  .subject-row.full { grid-template-columns: 1fr; }
-  
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); }
+  input[type="file"] { padding: 8px; cursor: pointer; }
+  input[type="file"]::file-selector-button {
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+    color: #000; border: none; padding: 6px 14px; border-radius: 6px;
+    margin-left: 10px; cursor: pointer; font-weight: bold;
+  }
+
+  /* ===== BUTTONS ===== */
   button {
-    padding: 12px 24px; border: none; border-radius: 10px;
-    background: linear-gradient(90deg, #0072ff, #00c6ff);
-    color: #fff; font-size: 1em; font-weight: bold; cursor: pointer;
+    padding: 11px 22px; border: none; border-radius: 10px;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+    color: #000; font-size: 0.95em; font-weight: bold; cursor: pointer;
     transition: transform 0.2s, box-shadow 0.2s;
     margin-top: 10px;
   }
-  button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,198,255,0.3); }
+  button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(212,175,55,0.3); }
   button:active { transform: translateY(0); }
-  button.danger { background: linear-gradient(90deg, #ff416c, #ff4b2b); }
-  button.success { background: linear-gradient(90deg, #11998e, #38ef7d); }
-  
-  /* Countdown */
-  .countdown {
-    display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;
-    margin: 15px 0;
+  button.danger { background: linear-gradient(90deg, #8b0000, #c0392b); color: #fff; }
+  button.secondary { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
+  button.small { padding: 6px 12px; font-size: 0.8em; margin-top: 0; }
+
+  /* ===== PDF LISTS IN SIDEBAR ===== */
+  .pdf-list { max-height: 260px; overflow-y: auto; }
+  .pdf-item {
+    background: rgba(212,175,55,0.06);
+    border: 1px solid rgba(212,175,55,0.15);
+    border-radius: 8px; padding: 8px 10px; margin-bottom: 6px;
+    font-size: 0.82em;
   }
-  .cd-box {
-    background: rgba(0,198,255,0.1);
-    border: 1px solid rgba(0,198,255,0.3);
-    border-radius: 12px; padding: 15px 20px; text-align: center; min-width: 80px;
+  .pdf-item .pdf-name { color: var(--gold-light); font-weight: bold; }
+  .pdf-item .pdf-info { color: #888; font-size: 0.85em; margin-top: 2px; }
+  .pdf-item .pdf-actions { margin-top: 5px; display: flex; gap: 5px; }
+  .pdf-item .pdf-actions button {
+    padding: 3px 8px; font-size: 0.75em; margin-top: 0;
   }
-  .cd-box .num { font-size: 2em; font-weight: bold; color: #00c6ff; }
-  .cd-box .lbl { font-size: 0.8em; color: #aaa; }
-  
-  /* Progress */
-  .progress-bar {
-    height: 20px; background: rgba(255,255,255,0.1);
-    border-radius: 10px; overflow: hidden; margin: 10px 0;
-  }
-  .progress-fill {
-    height: 100%; background: linear-gradient(90deg, #11998e, #38ef7d);
-    transition: width 0.5s; border-radius: 10px;
-  }
-  .progress-text { text-align: center; color: #ccc; font-size: 0.9em; }
-  
-  /* Stats */
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 15px; }
-  .stat-box {
-    background: rgba(0,198,255,0.1);
-    border: 1px solid rgba(0,198,255,0.2);
-    border-radius: 12px; padding: 15px; text-align: center;
-  }
-  .stat-box .num { font-size: 1.8em; font-weight: bold; color: #00c6ff; }
-  .stat-box .lbl { font-size: 0.8em; color: #aaa; margin-top: 5px; }
-  
-  /* Quote */
-  .quote-box {
-    background: linear-gradient(135deg, rgba(0,198,255,0.15), rgba(0,114,255,0.15));
-    border-right: 4px solid #00c6ff;
-    border-radius: 12px; padding: 20px; text-align: center;
-    min-height: 80px; display: flex; align-items: center; justify-content: center;
-    font-size: 1.1em; line-height: 1.6; font-style: italic;
-    transition: opacity 0.5s;
-  }
-  
-  /* Tasks */
-  .task-item {
-    display: flex; align-items: center; gap: 12px;
-    background: rgba(255,255,255,0.05);
-    border-radius: 10px; padding: 12px; margin-bottom: 8px;
-    border-right: 3px solid #00c6ff;
-  }
-  .task-item.done { opacity: 0.5; border-right-color: #38ef7d; }
-  .task-item.done .task-name { text-decoration: line-through; }
-  .task-item.late { border-right-color: #ff4b2b; }
-  .task-check {
-    width: 24px; height: 24px; border-radius: 50%;
-    border: 2px solid #00c6ff; cursor: pointer; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    background: transparent; color: transparent; font-size: 0.8em;
-  }
-  .task-check.checked { background: #38ef7d; border-color: #38ef7d; color: #000; }
-  .task-info { flex: 1; }
-  .task-name { font-weight: bold; }
-  .task-meta { font-size: 0.8em; color: #aaa; margin-top: 3px; }
-  .subject-badge {
-    display: inline-block; padding: 2px 8px; border-radius: 6px;
-    font-size: 0.75em; margin-left: 5px;
-  }
-  
+  .empty-hint { color: #666; font-size: 0.82em; text-align: center; padding: 10px; }
+
+  /* ===== TABS ===== */
   .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
   .tab {
     padding: 10px 20px; border-radius: 10px; cursor: pointer;
-    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-    transition: all 0.2s; font-weight: bold;
+    background: rgba(212,175,55,0.05); border: 1px solid var(--border);
+    transition: all 0.2s; font-weight: bold; color: #aaa;
   }
-  .tab.active { background: linear-gradient(90deg, #0072ff, #00c6ff); border-color: transparent; }
-  .tab:hover { background: rgba(0,198,255,0.2); }
-  
-  .hidden { display: none !important; }
-  
+  .tab.active {
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+    border-color: transparent; color: #000;
+  }
+  .tab:hover { border-color: var(--gold); color: var(--gold-light); }
+  .tab.active:hover { color: #000; }
+
+  /* ===== COUNTDOWN ===== */
+  .countdown { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 15px 0; }
+  .cd-box {
+    background: rgba(212,175,55,0.08);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 18px; text-align: center; min-width: 75px;
+  }
+  .cd-box .num { font-size: 1.9em; font-weight: bold; color: var(--gold); font-family: 'Courier New', monospace; }
+  .cd-box .lbl { font-size: 0.78em; color: #999; }
+
+  /* ===== PROGRESS ===== */
+  .progress-bar {
+    height: 22px; background: rgba(255,255,255,0.08);
+    border-radius: 11px; overflow: hidden; margin: 10px 0;
+    border: 1px solid var(--border);
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
+    transition: width 0.6s; border-radius: 11px;
+  }
+  .progress-text { text-align: center; color: #ccc; font-size: 0.9em; }
+
+  /* ===== STATS ===== */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr)); gap: 12px; }
+  .stat-box {
+    background: rgba(212,175,55,0.07);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px; text-align: center;
+  }
+  .stat-box .num { font-size: 1.7em; font-weight: bold; color: var(--gold); }
+  .stat-box .lbl { font-size: 0.78em; color: #999; margin-top: 4px; }
+
+  /* ===== QUOTE ===== */
+  .quote-box {
+    background: linear-gradient(135deg, rgba(212,175,55,0.12), rgba(184,134,11,0.08));
+    border-right: 4px solid var(--gold);
+    border-radius: 12px; padding: 20px; text-align: center;
+    min-height: 80px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.05em; line-height: 1.7; font-style: italic;
+    transition: opacity 0.5s;
+  }
+
+  /* ===== TASKS ===== */
+  .task-item {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 10px; padding: 12px; margin-bottom: 8px;
+    border-right: 3px solid var(--gold);
+    transition: background 0.2s;
+  }
+  .task-item:hover { background: rgba(212,175,55,0.06); }
+  .task-item.done { opacity: 0.5; border-right-color: #4caf50; }
+  .task-item.done .task-name { text-decoration: line-through; }
+  .task-item.late { border-right-color: #c0392b; }
+  .task-check {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid var(--gold); cursor: pointer; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: transparent; color: transparent; font-size: 0.8em;
+    transition: all 0.2s;
+  }
+  .task-check.checked { background: #4caf50; border-color: #4caf50; color: #fff; }
+  .task-info { flex: 1; }
+  .task-name { font-weight: bold; font-size: 0.92em; }
+  .task-meta { font-size: 0.76em; color: #888; margin-top: 3px; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 6px;
+    font-size: 0.72em; margin-left: 4px;
+  }
+  .badge.explain { background: rgba(76,175,80,0.2); color: #4caf50; }
+  .badge.solve { background: rgba(33,150,243,0.2); color: #2196f3; }
+  .badge.review { background: rgba(212,175,55,0.2); color: var(--gold); }
+
+  /* ===== ALERTS ===== */
   .alert {
-    background: rgba(255,75,43,0.15); border: 1px solid rgba(255,75,43,0.4);
-    border-radius: 10px; padding: 15px; margin: 10px 0; color: #ff8a7a;
+    background: rgba(192,57,43,0.15); border: 1px solid rgba(192,57,43,0.4);
+    border-radius: 10px; padding: 15px; margin: 10px 0; color: #e74c3c;
   }
-  .alert.info { background: rgba(0,198,255,0.1); border-color: rgba(0,198,255,0.3); color: #7ad4ff; }
-  
+  .alert.info { background: rgba(212,175,55,0.1); border-color: var(--border); color: var(--gold-light); }
+  .alert.success { background: rgba(76,175,80,0.12); border-color: rgba(76,175,80,0.3); color: #66bb6a; }
+
+  /* ===== NOTES ===== */
   .note-item {
-    background: rgba(255,255,255,0.05); border-radius: 10px;
-    padding: 12px; margin-bottom: 8px; border-right: 3px solid #ffd93d;
+    background: rgba(255,255,255,0.03); border-radius: 10px;
+    padding: 12px; margin-bottom: 8px; border-right: 3px solid var(--gold);
   }
-  .note-item .note-date { font-size: 0.8em; color: #aaa; }
-  
+  .note-item .note-date { font-size: 0.78em; color: #888; }
+
+  /* ===== TOAST ===== */
   .toast {
     position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-    background: #38ef7d; color: #000; padding: 12px 24px; border-radius: 10px;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+    color: #000; padding: 13px 26px; border-radius: 10px;
     font-weight: bold; opacity: 0; transition: opacity 0.3s; z-index: 1000;
+    box-shadow: 0 5px 25px rgba(212,175,55,0.4);
   }
   .toast.show { opacity: 1; }
-  
+
+  /* ===== WELCOME MODAL ===== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 2000; padding: 20px;
+  }
+  .modal {
+    background: var(--black-soft);
+    border: 1px solid var(--gold);
+    border-radius: 18px; padding: 30px; max-width: 550px; width: 100%;
+    box-shadow: 0 0 50px rgba(212,175,55,0.2);
+    animation: popIn 0.4s ease;
+  }
+  @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal h2 { color: var(--gold); text-align: center; margin-bottom: 15px; font-size: 1.6em; }
+  .modal .welcome-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+  .modal .w-stat {
+    background: rgba(212,175,55,0.08); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px; text-align: center;
+  }
+  .modal .w-stat .num { font-size: 1.6em; color: var(--gold); font-weight: bold; }
+  .modal .w-stat .lbl { font-size: 0.8em; color: #aaa; margin-top: 3px; }
+
+  /* ===== REPORT TABLE ===== */
+  .report-table { width: 100%; border-collapse: collapse; font-size: 0.85em; }
+  .report-table th, .report-table td {
+    padding: 8px; border-bottom: 1px solid var(--border); text-align: right;
+  }
+  .report-table th { color: var(--gold); font-size: 0.85em; }
+  .report-table tr:hover { background: rgba(212,175,55,0.05); }
+
+  .hidden { display: none !important; }
+
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 4px; }
+
   @media (max-width: 600px) {
-    .subject-row { grid-template-columns: 1fr; }
-    .cd-box { padding: 10px 14px; min-width: 60px; }
-    .cd-box .num { font-size: 1.5em; }
+    .main-layout { grid-template-columns: 1fr; }
+    .cd-box { padding: 10px 12px; min-width: 60px; }
+    .cd-box .num { font-size: 1.4em; }
+    .live-clock .time { font-size: 1.4em; }
   }
 </style>
 </head>
 <body>
-<div class="container">
-  <h1>🚀 خطة عمر - بكالوريا</h1>
-  <p class="subtitle">نظامك الشخصي للمذاكرة والتحفيز</p>
 
-  <!-- Tabs -->
+<!-- WELCOME MODAL -->
+<div id="welcomeModal" class="modal-overlay hidden">
+  <div class="modal">
+    <h2>👋 أهلاً يا عمر!</h2>
+    <p style="text-align:center;color:#aaa;margin-bottom:10px" id="welcomeDate"></p>
+    <p style="text-align:center;color:#ccc" id="welcomeMsg"></p>
+    <div class="welcome-stats" id="welcomeStats"></div>
+    <div id="welcomeAdvice" style="font-size:0.88em;color:var(--gold-light);text-align:center;line-height:1.7"></div>
+    <button style="width:100%;margin-top:20px" onclick="closeWelcome()">يلا نبدأ 💪</button>
+  </div>
+</div>
+
+<div class="container">
+  <h1>🚀 خطة عمر - بكالوريا 2026</h1>
+  <p class="subtitle">نظام ذكي للمذاكرة والمراجعة والتحفيز</p>
+
+  <!-- LIVE CLOCK -->
+  <div class="live-clock">
+    <div class="time" id="liveTime">--:--:--</div>
+    <div class="date" id="liveDate">--</div>
+    <div class="tz">🕐 بتوقيت مصر (Africa/Cairo)</div>
+  </div>
+
+  <!-- TABS -->
   <div class="tabs" id="tabs">
     <div class="tab active" data-tab="setup">⚙️ الإعداد</div>
     <div class="tab" data-tab="plan">📅 خطتي</div>
+    <div class="tab" data-tab="report">📊 التقرير</div>
     <div class="tab" data-tab="motivate">🔥 التحفيز</div>
     <div class="tab" data-tab="notes">📝 الملاحظات</div>
   </div>
 
-  <!-- SETUP TAB -->
-  <div id="setup" class="tab-content">
-    <div class="card">
-      <h2>⚙️ إعداد الخطة</h2>
-      <label>تاريخ بداية المذاكرة</label>
-      <input type="date" id="startDate">
-      <label>تاريخ نهاية المنهج (الشهر اللي عايز تخلص فيه)</label>
-      <input type="date" id="endDate">
-      <label>تاريخ الامتحان (للعداد التنازلي)</label>
-      <input type="date" id="examDate">
-      <label>الساعات المتاحة يومياً</label>
-      <input type="number" id="dailyHours" min="1" max="24" value="4">
-    </div>
-    
-    <div class="card">
-      <h2>📚 المواد (عدد الدروس)</h2>
-      <div class="subject-row">
-        <div><label>عربي</label><input type="number" id="arabicLessons" min="0" value="20"></div>
-        <div><label>إنجليزي</label><input type="number" id="englishLessons" min="0" value="15"></div>
-      </div>
-      <div class="subject-row">
-        <div><label>تاريخ</label><input type="number" id="historyLessons" min="0" value="10"></div>
-        <div><label>فيزياء</label><input type="number" id="physicsLessons" min="0" value="12"></div>
-      </div>
-      <button onclick="saveSettings()">💾 حفظ الإعدادات وتوليد الخطة</button>
-      <button class="danger" onclick="resetAll()">🗑️ مسح كل البيانات</button>
-    </div>
-  </div>
+  <div class="main-layout">
+    <!-- ===== MAIN CONTENT ===== -->
+    <div>
+      <!-- SETUP TAB -->
+      <div id="setup" class="tab-content">
+        <div class="card">
+          <h2>⚙️ إعداد الخطة</h2>
+          <label>تاريخ بداية المذاكرة</label>
+          <input type="date" id="startDate">
+          <label>تاريخ نهاية المنهج (الشهر اللي عايز تخلص فيه)</label>
+          <input type="date" id="endDate">
+          <label>تاريخ الامتحان (للعداد التنازلي)</label>
+          <input type="date" id="examDate">
+          <label>الساعات المتاحة يومياً</label>
+          <input type="number" id="dailyHours" min="1" max="24" value="4">
+          <button onclick="saveSettings()">💾 حفظ الإعدادات وتوليد الخطة</button>
+          <button class="danger" onclick="resetAll()">🗑️ مسح كل البيانات</button>
+        </div>
 
-  <!-- PLAN TAB -->
-  <div id="plan" class="tab-content hidden">
-    <div class="card">
-      <h2>⏳ العداد التنازلي للامتحان</h2>
-      <div class="countdown" id="countdown"></div>
-    </div>
-    
-    <div class="card">
-      <h2>📊 تقدمك</h2>
-      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
-      <p class="progress-text" id="progressText">0%</p>
-      <div class="stats" style="margin-top:15px">
-        <div class="stat-box"><div class="num" id="statPoints">0</div><div class="lbl">نقاط</div></div>
-        <div class="stat-box"><div class="num" id="statDone">0</div><div class="lbl">مهام مكتملة</div></div>
-        <div class="stat-box"><div class="num" id="statLate">0</div><div class="lbl">مهام متأخرة</div></div>
-        <div class="stat-box"><div class="num" id="statStreak">0</div><div class="lbl">أيام متتالية</div></div>
+        <div class="card">
+          <h2>📄 رفع ملفات PDF</h2>
+          <p style="color:#999;font-size:0.85em;margin-bottom:12px">
+            ارفع ملفات الشرح وملفات الحل. النظام هيحلل عدد الصفحات ويقسّمها على الأيام أوتوماتيك.
+          </p>
+          <label>📖 ملفات الشرح (PDF)</label>
+          <input type="file" id="explainPdfInput" accept="application/pdf" multiple>
+          <label>✍️ ملفات الحل (PDF)</label>
+          <input type="file" id="solvePdfInput" accept="application/pdf" multiple>
+          <div id="pdfUploadStatus" style="margin-top:10px;font-size:0.85em;color:var(--gold-light)"></div>
+        </div>
+      </div>
+
+      <!-- PLAN TAB -->
+      <div id="plan" class="tab-content hidden">
+        <div class="card">
+          <h2>⏳ العداد التنازلي للامتحان</h2>
+          <div class="countdown" id="countdown"></div>
+        </div>
+
+        <div class="card">
+          <h2>📊 تقدمك</h2>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+          <p class="progress-text" id="progressText">0%</p>
+          <div class="stats" style="margin-top:15px">
+            <div class="stat-box"><div class="num" id="statPoints">0</div><div class="lbl">نقاط</div></div>
+            <div class="stat-box"><div class="num" id="statDone">0</div><div class="lbl">مهام مكتملة</div></div>
+            <div class="stat-box"><div class="num" id="statLate">0</div><div class="lbl">مهام متأخرة</div></div>
+            <div class="stat-box"><div class="num" id="statStreak">0</div><div class="lbl">أيام متتالية</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>📅 مهام النهاردة</h2>
+          <div id="todayTasks"></div>
+        </div>
+
+        <div class="card">
+          <h2>📋 كل المهام</h2>
+          <div id="allTasks" style="max-height:450px;overflow-y:auto"></div>
+        </div>
+      </div>
+
+      <!-- REPORT TAB -->
+      <div id="report" class="tab-content hidden">
+        <div class="card">
+          <h2>📊 تقرير الخطة الكامل</h2>
+          <div id="reportContent"></div>
+        </div>
+        <div class="card">
+          <h2>📈 تطورك يوم بيوم</h2>
+          <div id="dailyProgressReport"></div>
+        </div>
+      </div>
+
+      <!-- MOTIVATE TAB -->
+      <div id="motivate" class="tab-content hidden">
+        <div class="card">
+          <h2>🔥 جرعة تحفيز</h2>
+          <div class="quote-box" id="quoteBox">جاري التحميل...</div>
+        </div>
+        <div class="card">
+          <h2>🏆 إنجازاتك</h2>
+          <div id="achievements"></div>
+        </div>
+      </div>
+
+      <!-- NOTES TAB -->
+      <div id="notes" class="tab-content hidden">
+        <div class="card">
+          <h2>📝 ملاحظات ذكية</h2>
+          <p style="color:#aaa;margin-bottom:15px;font-size:0.9em">
+            هنا بيظهرلك تحذيرات التأجيل وتحليل الخطط البديلة.
+          </p>
+          <div id="smartNotes"></div>
+        </div>
+        <div class="card">
+          <h2>✍️ ملاحظاتك الشخصية</h2>
+          <textarea id="personalNote" rows="3" placeholder="اكتب ملاحظة..."></textarea>
+          <button onclick="saveNote()">➕ إضافة ملاحظة</button>
+          <div id="personalNotesList" style="margin-top:15px"></div>
+        </div>
       </div>
     </div>
-    
-    <div class="card">
-      <h2>📅 مهام النهاردة</h2>
-      <div id="todayTasks"></div>
-    </div>
-    
-    <div class="card">
-      <h2>📋 كل المهام</h2>
-      <div id="allTasks" style="max-height:400px;overflow-y:auto"></div>
-    </div>
-  </div>
 
-  <!-- MOTIVATE TAB -->
-  <div id="motivate" class="tab-content hidden">
-    <div class="card">
-      <h2>🔥 جرعة تحفيز</h2>
-      <div class="quote-box" id="quoteBox">جاري التحميل...</div>
-    </div>
-    <div class="card">
-      <h2>🏆 إنجازاتك</h2>
-      <div id="achievements"></div>
-    </div>
-  </div>
-
-  <!-- NOTES TAB -->
-  <div id="notes" class="tab-content hidden">
-    <div class="card">
-      <h2>📝 ملاحظات ذكية</h2>
-      <p style="color:#aaa;margin-bottom:15px;font-size:0.9em">
-        هنا بيظهرلك إيه اللي هيحصل لو أجّلت مهمة، وتحذيرات التأجيل.
-      </p>
-      <div id="smartNotes"></div>
-    </div>
-    <div class="card">
-      <h2>✍️ ملاحظاتك الشخصية</h2>
-      <textarea id="personalNote" rows="3" style="width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.3);color:#fff;font-family:inherit" placeholder="اكتب ملاحظة..."></textarea>
-      <button onclick="saveNote()">➕ إضافة ملاحظة</button>
-      <div id="personalNotesList" style="margin-top:15px"></div>
+    <!-- ===== SIDEBAR (PDF LISTS) ===== -->
+    <div class="sidebar">
+      <div class="sidebar-card">
+        <h3>📖 ملفات الشرح</h3>
+        <div class="pdf-list" id="explainPdfList">
+          <div class="empty-hint">لا توجد ملفات شرح</div>
+        </div>
+      </div>
+      <div class="sidebar-card">
+        <h3>✍️ ملفات الحل</h3>
+        <div class="pdf-list" id="solvePdfList">
+          <div class="empty-hint">لا توجد ملفات حل</div>
+        </div>
+      </div>
+      <div class="sidebar-card">
+        <h3>📌 ملخص سريع</h3>
+        <div id="quickSummary" style="font-size:0.85em;color:#aaa;line-height:1.9">
+          ارفع ملفات PDF عشان يظهر الملخص
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -264,30 +460,44 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// ================== DATA ==================
-const SUBJECTS = {
-  arabic: { name: 'عربي', color: '#ff6b6b' },
-  english: { name: 'إنجليزي', color: '#4ecdc4' },
-  history: { name: 'تاريخ', color: '#ffe66d' },
-  physics: { name: 'فيزياء', color: '#a29bfe' }
-};
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
+// ================== DATA ==================
 let state = {
   settings: null,
   tasks: [],
+  explainPdfs: [],   // {id, name, pages, analyzed, date}
+  solvePdfs: [],
   personalNotes: [],
   achievements: [],
-  lastVisit: null
+  lastVisit: null,
+  progressLog: []    // {date, done, total}
 };
 
 function load() {
-  const raw = localStorage.getItem('omar_plan');
+  const raw = localStorage.getItem('omar_plan_v2');
   if (raw) {
-    try { state = JSON.parse(raw); } catch(e) {}
+    try { state = {...state, ...JSON.parse(raw)}; } catch(e) {}
   }
 }
 function save() {
-  localStorage.setItem('omar_plan', JSON.stringify(state));
+  localStorage.setItem('omar_plan_v2', JSON.stringify(state));
+}
+
+// ================== CAIRO CLOCK ==================
+function updateCairoClock() {
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('en-GB', { timeZone: 'Africa/Cairo', hour12: false });
+  const dateStr = now.toLocaleDateString('ar-EG', {
+    timeZone: 'Africa/Cairo', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+  const t = document.getElementById('liveTime');
+  const d = document.getElementById('liveDate');
+  if (t) t.textContent = timeStr;
+  if (d) d.textContent = dateStr;
+}
+function todayCairo() {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }); // YYYY-MM-DD
 }
 
 // ================== QUOTES ==================
@@ -295,7 +505,7 @@ const QUOTES = [
   "يا عمر، إنجاز النهاردة هو نجاح بكرة. متسيبش حاجة لبكرة! 💪",
   "عمر، البكالوريا مش وحش... الوحش هو إنك تسيبها لبكرة وتقول 'لسه بدري' 😅",
   "يا عمر، لو ذاكرت دلوقتي هتبقى بطل، ولو سبتها هتبقى بطل بس في التسويف 🦸",
-  "عمر، كل درس بتخلصه = خطوة أقرب للامتحان. متوقفش! 🚀",
+  "عمر، كل صفحة بتخلصها = خطوة أقرب للامتحان. متوقفش! 🚀",
   "يا عمر، الفيزياء مش صعبة... إنت بس لسه مصحّبتش 😂",
   "عمر، الإنجليزي محتاج كلمات، والتاريخ محتاج تواريخ، وإنت محتاج تبدأ! 📚",
   "يا عمر، النهاردة اللي هتذاكره هو اللي هيخلّصك. متفوتش الفرصة! 🔥",
@@ -313,16 +523,12 @@ const QUOTES = [
   "يا عمر، كل يوم بتذاكر فيه هو يوم بتقرّب فيه من حلمك. متضيّعش الأيام! ⏳",
   "عمر، لو الدنيا زحمة ومشغلاك، افتكر إنك بتذاكر لنفسك مش لغيرك. كمّل! 💙"
 ];
-
 function rotateQuote() {
   const box = document.getElementById('quoteBox');
   if (!box) return;
   const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
   box.style.opacity = 0;
-  setTimeout(() => {
-    box.textContent = q;
-    box.style.opacity = 1;
-  }, 300);
+  setTimeout(() => { box.textContent = q; box.style.opacity = 1; }, 300);
 }
 
 // ================== ACHIEVEMENTS ==================
@@ -333,9 +539,11 @@ const ACHIEVEMENTS = [
   { id: 'all', name: '🏆 المنهج كامل', desc: 'خلّصت كل المهام', check: s => s.tasks.length>0 && s.tasks.every(t=>t.done) },
   { id: 'points50', name: '💰 50 نقطة', desc: 'جمعت 50 نقطة', check: s => (s.tasks.filter(t=>t.done).length*10) >= 50 },
   { id: 'points100', name: '💎 100 نقطة', desc: 'جمعت 100 نقطة', check: s => (s.tasks.filter(t=>t.done).length*10) >= 100 },
-  { id: 'nolate', name: '🛡️ من غير تأجيل', desc: 'يوم كامل بدون مهام متأخرة', check: s => s.tasks.length>0 && !s.tasks.some(t=>!t.done && new Date(t.date) < new Date(new Date().toDateString())) },
+  { id: 'nolate', name: '🛡️ من غير تأجيل', desc: 'يوم كامل بدون مهام متأخرة', check: s => {
+    const today = todayCairo();
+    return s.tasks.length>0 && !s.tasks.some(t=>!t.done && t.date < today);
+  }},
 ];
-
 function checkAchievements() {
   let changed = false;
   ACHIEVEMENTS.forEach(a => {
@@ -348,70 +556,210 @@ function checkAchievements() {
   if (changed) save();
 }
 
-// ================== SETTINGS ==================
+// ================== PDF HANDLING ==================
+async function handlePdfUpload(files, type) {
+  const statusEl = document.getElementById('pdfUploadStatus');
+  if (!files.length) return;
+  statusEl.innerHTML = `⏳ جاري تحليل ${files.length} ملف...`;
+  
+  for (const file of files) {
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const pages = pdf.numPages;
+      
+      const pdfObj = {
+        id: 'pdf_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+        name: file.name,
+        pages: pages,
+        date: todayCairo(),
+        type: type
+      };
+      
+      if (type === 'explain') state.explainPdfs.push(pdfObj);
+      else state.solvePdfs.push(pdfObj);
+      
+      statusEl.innerHTML = `✅ تم تحليل: ${file.name} (${pages} صفحة)`;
+    } catch (e) {
+      statusEl.innerHTML = `❌ فشل تحليل: ${file.name}`;
+      console.error(e);
+    }
+  }
+  
+  save();
+  renderPdfLists();
+  renderQuickSummary();
+  regeneratePlan();
+  
+  setTimeout(() => { statusEl.innerHTML = ''; }, 4000);
+}
+
+function renderPdfLists() {
+  const exEl = document.getElementById('explainPdfList');
+  const soEl = document.getElementById('solvePdfList');
+  
+  const renderList = (arr, type) => {
+    if (!arr.length) return '<div class="empty-hint">لا توجد ملفات</div>';
+    return arr.map(p => `
+      <div class="pdf-item">
+        <div class="pdf-name">📄 ${p.name}</div>
+        <div class="pdf-info">${p.pages} صفحة • ${p.date}</div>
+        <div class="pdf-actions">
+          <button class="small danger" onclick="deletePdf('${p.id}','${type}')">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  };
+  
+  if (exEl) exEl.innerHTML = renderList(state.explainPdfs, 'explain');
+  if (soEl) soEl.innerHTML = renderList(state.solvePdfs, 'solve');
+}
+
+function deletePdf(id, type) {
+  if (!confirm('تحذف الملف ده؟')) return;
+  if (type === 'explain') state.explainPdfs = state.explainPdfs.filter(p => p.id !== id);
+  else state.solvePdfs = state.solvePdfs.filter(p => p.id !== id);
+  save();
+  renderPdfLists();
+  renderQuickSummary();
+  regeneratePlan();
+  showToast('🗑️ تم حذف الملف');
+}
+
+function renderQuickSummary() {
+  const el = document.getElementById('quickSummary');
+  if (!el) return;
+  const exPages = state.explainPdfs.reduce((a,p) => a + p.pages, 0);
+  const soPages = state.solvePdfs.reduce((a,p) => a + p.pages, 0);
+  const exDone = state.tasks.filter(t => t.type === 'explain' && t.done).length;
+  const soDone = state.tasks.filter(t => t.type === 'solve' && t.done).length;
+  const exTotal = state.tasks.filter(t => t.type === 'explain').length;
+  const soTotal = state.tasks.filter(t => t.type === 'solve').length;
+  
+  el.innerHTML = `
+    <div style="margin-bottom:8px">📖 <b>الشرح:</b> ${exPages} صفحة</div>
+    <div style="margin-bottom:8px">✍️ <b>الحل:</b> ${soPages} صفحة</div>
+    <div style="margin-bottom:8px">✅ <b>خلصت شرح:</b> ${exDone}/${exTotal} مهمة</div>
+    <div style="margin-bottom:8px">✅ <b>خلصت حل:</b> ${soDone}/${soTotal} مهمة</div>
+    <div style="color:var(--gold)">📊 <b>الإجمالي:</b> ${exPages + soPages} صفحة</div>
+  `;
+}
+
+// ================== SETTINGS & PLAN ==================
 function saveSettings() {
   const start = document.getElementById('startDate').value;
   const end = document.getElementById('endDate').value;
   const exam = document.getElementById('examDate').value;
-  const hours = parseInt(document.getElementById('dailyHours').value);
+  const hours = parseInt(document.getElementById('dailyHours').value) || 4;
   
   if (!start || !end || !exam) { showToast('⚠️ املأ كل التواريخ'); return; }
   if (new Date(end) <= new Date(start)) { showToast('⚠️ تاريخ النهاية لازم بعد البداية'); return; }
   
-  const lessons = {
-    arabic: parseInt(document.getElementById('arabicLessons').value) || 0,
-    english: parseInt(document.getElementById('englishLessons').value) || 0,
-    history: parseInt(document.getElementById('historyLessons').value) || 0,
-    physics: parseInt(document.getElementById('physicsLessons').value) || 0
-  };
-  
-  state.settings = { start, end, exam, hours, lessons };
-  generatePlan();
+  state.settings = { start, end, exam, hours };
+  regeneratePlan();
   save();
   showToast('✅ تم حفظ الإعدادات وتوليد الخطة');
   switchTab('plan');
 }
 
-function generatePlan() {
-  const { start, end, hours, lessons } = state.settings;
+function regeneratePlan() {
+  if (!state.settings) return;
+  const { start, end } = state.settings;
   const startDate = new Date(start);
   const endDate = new Date(end);
   const totalDays = Math.ceil((endDate - startDate) / (1000*60*60*24)) + 1;
+  if (totalDays <= 0) return;
   
-  // إجمالي الدروس
-  const totalLessons = Object.values(lessons).reduce((a,b) => a+b, 0);
-  if (totalLessons === 0) { state.tasks = []; return; }
-  
-  // دروس في اليوم (تقريبياً)
-  const lessonsPerDay = totalLessons / totalDays;
-  
-  // نقسم كل مادة على الأيام بناءً على نسبتها
   const tasks = [];
-  const subjectKeys = Object.keys(lessons);
   
-  // نوزع كل مادة على الأيام المخصصة لها
-  subjectKeys.forEach(sub => {
-    const count = lessons[sub];
-    if (count === 0) return;
-    for (let i = 0; i < count; i++) {
-      // نحدد اليوم بناءً على الترتيب
-      const dayIndex = Math.floor(i / (count / totalDays));
+  // ===== خطة الشرح =====
+  const totalExplainPages = state.explainPdfs.reduce((a,p) => a + p.pages, 0);
+  if (totalExplainPages > 0) {
+    const pagesPerDay = Math.ceil(totalExplainPages / totalDays);
+    let pageCounter = 0;
+    
+    // نوزع كل PDF على أيام متتالية
+    state.explainPdfs.forEach(pdf => {
+      let remainingPages = pdf.pages;
+      while (remainingPages > 0) {
+        const chunk = Math.min(pagesPerDay, remainingPages);
+        const dayIndex = Math.floor(pageCounter / pagesPerDay);
+        const taskDate = new Date(startDate);
+        taskDate.setDate(startDate.getDate() + Math.min(dayIndex, totalDays - 1));
+        
+        tasks.push({
+          id: 'ex_' + pdf.id + '_' + pageCounter,
+          type: 'explain',
+          pdfName: pdf.name,
+          pages: chunk,
+          pageFrom: pageCounter + 1,
+          pageTo: pageCounter + chunk,
+          name: `📖 ${pdf.name} — صفحة ${pageCounter+1} إلى ${pageCounter+chunk}`,
+          date: taskDate.toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }),
+          done: false,
+          doneAt: null
+        });
+        pageCounter += chunk;
+        remainingPages -= chunk;
+      }
+    });
+  }
+  
+  // ===== خطة الحل =====
+  const totalSolvePages = state.solvePdfs.reduce((a,p) => a + p.pages, 0);
+  if (totalSolvePages > 0) {
+    const pagesPerDay = Math.ceil(totalSolvePages / totalDays);
+    let pageCounter = 0;
+    
+    state.solvePdfs.forEach(pdf => {
+      let remainingPages = pdf.pages;
+      while (remainingPages > 0) {
+        const chunk = Math.min(pagesPerDay, remainingPages);
+        const dayIndex = Math.floor(pageCounter / pagesPerDay);
+        const taskDate = new Date(startDate);
+        taskDate.setDate(startDate.getDate() + Math.min(dayIndex, totalDays - 1));
+        
+        tasks.push({
+          id: 'so_' + pdf.id + '_' + pageCounter,
+          type: 'solve',
+          pdfName: pdf.name,
+          pages: chunk,
+          pageFrom: pageCounter + 1,
+          pageTo: pageCounter + chunk,
+          name: `✍️ ${pdf.name} — صفحة ${pageCounter+1} إلى ${pageCounter+chunk}`,
+          date: taskDate.toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }),
+          done: false,
+          doneAt: null
+        });
+        pageCounter += chunk;
+        remainingPages -= chunk;
+      }
+    });
+  }
+  
+  // ===== مهام مراجعة القديم =====
+  if (tasks.length > 0) {
+    const reviewCount = Math.min(7, Math.floor(totalDays * 0.3));
+    for (let i = 0; i < reviewCount; i++) {
+      const dayIndex = totalDays - reviewCount + i;
       const taskDate = new Date(startDate);
-      taskDate.setDate(startDate.getDate() + Math.min(dayIndex, totalDays - 1));
+      taskDate.setDate(startDate.getDate() + dayIndex);
+      
       tasks.push({
-        id: sub + '_' + i,
-        subject: sub,
-        name: `درس ${i+1} - ${SUBJECTS[sub].name}`,
-        date: taskDate.toISOString().split('T')[0],
+        id: 'rev_' + i,
+        type: 'review',
+        name: `🔄 مراجعة القديم — الجزء ${i+1}`,
+        date: taskDate.toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }),
         done: false,
         doneAt: null
       });
     }
-  });
+  }
   
-  // ترتيب المهام حسب التاريخ
   tasks.sort((a,b) => a.date.localeCompare(b.date));
   state.tasks = tasks;
+  save();
+  renderAll();
 }
 
 // ================== RENDER ==================
@@ -423,17 +771,19 @@ function renderAll() {
   renderAchievements();
   renderSmartNotes();
   renderPersonalNotes();
+  renderQuickSummary();
+  renderReport();
 }
 
 function renderCountdown() {
   const el = document.getElementById('countdown');
   if (!el) return;
-  if (!state.settings) { el.innerHTML = '<p style="color:#aaa">حدد الإعدادات الأول</p>'; return; }
+  if (!state.settings) { el.innerHTML = '<p style="color:#999">حدد الإعدادات الأول</p>'; return; }
   
-  const exam = new Date(state.settings.exam);
+  const exam = new Date(state.settings.exam + 'T23:59:59');
   const now = new Date();
   const diff = exam - now;
-  if (diff <= 0) { el.innerHTML = '<p style="color:#38ef7d;font-size:1.5em">🎉 يوم الامتحان! بالتوفيق يا عمر</p>'; return; }
+  if (diff <= 0) { el.innerHTML = '<p style="color:var(--gold);font-size:1.5em">🎉 يوم الامتحان! بالتوفيق يا عمر</p>'; return; }
   
   const days = Math.floor(diff / (1000*60*60*24));
   const hours = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
@@ -458,21 +808,19 @@ function renderProgress() {
   if (fill) fill.style.width = pct + '%';
   if (text) text.textContent = `${pct}% (${done}/${total} مهمة)`;
   
-  const points = done * 10;
   const set = (id, v) => { const e = document.getElementById(id); if(e) e.textContent = v; };
-  set('statPoints', points);
+  set('statPoints', done * 10);
   set('statDone', done);
   
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayCairo();
   const late = state.tasks.filter(t => !t.done && t.date < today).length;
   set('statLate', late);
   
-  // streak: عدد الأيام اللي خلص فيها مهام متتالية
   const doneDates = [...new Set(state.tasks.filter(t=>t.done).map(t=>t.date))].sort();
   let streak = 0;
   let check = new Date();
   for (let i = 0; i < 60; i++) {
-    const d = check.toISOString().split('T')[0];
+    const d = check.toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
     if (doneDates.includes(d)) { streak++; check.setDate(check.getDate()-1); }
     else break;
   }
@@ -482,11 +830,11 @@ function renderProgress() {
 function renderTodayTasks() {
   const el = document.getElementById('todayTasks');
   if (!el) return;
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayCairo();
   const todayTasks = state.tasks.filter(t => t.date === today);
   
   if (todayTasks.length === 0) {
-    el.innerHTML = '<p style="color:#aaa">مفيش مهام النهاردة 🎉 (أو مفيش خطة لسه)</p>';
+    el.innerHTML = '<p style="color:#999">مفيش مهام النهاردة 🎉</p>';
     return;
   }
   el.innerHTML = todayTasks.map(t => renderTaskHTML(t)).join('');
@@ -495,26 +843,28 @@ function renderTodayTasks() {
 function renderAllTasks() {
   const el = document.getElementById('allTasks');
   if (!el) return;
-  if (state.tasks.length === 0) { el.innerHTML = '<p style="color:#aaa">مفيش مهام. حدد الإعدادات وولّد الخطة.</p>'; return; }
-  
-  // ترتيب حسب التاريخ
+  if (state.tasks.length === 0) { el.innerHTML = '<p style="color:#999">ارفع ملفات PDF وحدد الإعدادات عشان تتولد الخطة.</p>'; return; }
   const sorted = [...state.tasks].sort((a,b) => a.date.localeCompare(b.date));
   el.innerHTML = sorted.map(t => renderTaskHTML(t)).join('');
 }
 
 function renderTaskHTML(t) {
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayCairo();
   const isLate = !t.done && t.date < today;
-  const sub = SUBJECTS[t.subject];
+  const badgeClass = t.type === 'explain' ? 'explain' : t.type === 'solve' ? 'solve' : 'review';
+  const badgeLabel = t.type === 'explain' ? 'شرح' : t.type === 'solve' ? 'حل' : 'مراجعة';
   return `
     <div class="task-item ${t.done ? 'done' : ''} ${isLate ? 'late' : ''}">
       <div class="task-check ${t.done ? 'checked' : ''}" onclick="toggleTask('${t.id}')">${t.done ? '✓' : ''}</div>
       <div class="task-info">
-        <div class="task-name">${t.name}</div>
+        <div class="task-name">
+          <span class="badge ${badgeClass}">${badgeLabel}</span>
+          ${t.name}
+        </div>
         <div class="task-meta">
-          <span class="subject-badge" style="background:${sub.color}22;color:${sub.color}">${sub.name}</span>
           📅 ${t.date}
-          ${isLate ? ' <span style="color:#ff4b2b">⚠️ متأخرة</span>' : ''}
+          ${t.pages ? ` • ${t.pages} صفحة` : ''}
+          ${isLate ? ' • <span style="color:#c0392b">⚠️ متأخرة</span>' : ''}
         </div>
       </div>
     </div>
@@ -529,7 +879,7 @@ function toggleTask(id) {
   save();
   renderAll();
   checkAchievements();
-  if (t.done) showToast('✅ +10 نقاط! يسطا إنت أسطورة');
+  if (t.done) showToast('✅ +10 نقاط! إنت أسطورة');
 }
 
 function renderAchievements() {
@@ -538,7 +888,7 @@ function renderAchievements() {
   el.innerHTML = ACHIEVEMENTS.map(a => {
     const unlocked = state.achievements.includes(a.id);
     return `
-      <div class="task-item ${unlocked ? '' : 'done'}" style="border-right-color:${unlocked?'#38ef7d':'#555'}">
+      <div class="task-item ${unlocked ? '' : 'done'}" style="border-right-color:${unlocked?'var(--gold)':'#444'}">
         <div style="font-size:1.5em">${unlocked ? '🏆' : '🔒'}</div>
         <div class="task-info">
           <div class="task-name">${a.name}</div>
@@ -553,48 +903,32 @@ function renderSmartNotes() {
   const el = document.getElementById('smartNotes');
   if (!el) return;
   if (!state.settings || state.tasks.length === 0) {
-    el.innerHTML = '<p style="color:#aaa">حدد الإعدادات الأول عشان تشوف التحذيرات.</p>';
+    el.innerHTML = '<p style="color:#999">حدد الإعدادات وارفع ملفات عشان تشوف التحذيرات.</p>';
     return;
   }
   
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayCairo();
   const lateTasks = state.tasks.filter(t => !t.done && t.date < today);
   const endDate = state.settings.end;
+  const daysLeft = Math.ceil((new Date(endDate) - new Date()) / (1000*60*60*24));
   
   let html = '';
   
   if (lateTasks.length === 0) {
-    html += `<div class="alert info">✅ عاش يا عمر! مفيش مهام متأخرة. كمّل كده!</div>`;
+    html += `<div class="alert success">✅ عاش يا عمر! مفيش مهام متأخرة. كمّل كده!</div>`;
   } else {
-    html += `<div class="alert">⚠️ عندك <b>${lateTasks.length}</b> مهمة متأخرة. لو سبتههم كده:</div>`;
-    // كل مادة متأخرة
-    const bySub = {};
-    lateTasks.forEach(t => {
-      bySub[t.subject] = (bySub[t.subject] || 0) + 1;
-    });
-    Object.keys(bySub).forEach(sub => {
-      const remaining = state.tasks.filter(t => t.subject === sub && !t.done).length;
-      const daysLeft = Math.ceil((new Date(endDate) - new Date()) / (1000*60*60*24));
-      const perDay = daysLeft > 0 ? (remaining / daysLeft).toFixed(1) : remaining;
-      html += `<div class="note-item">
-        <b>${SUBJECTS[sub].name}:</b> ${bySub[sub]} مهمة متأخرة. 
-        لو أجلتهم، هتحتاج تذاكر <b>${perDay}</b> درس/يوم عشان تخلص في الوقت. 
-        ${daysLeft > 0 ? `فاضل ${daysLeft} يوم.` : '⚠️ الوقت خلص!'}
-      </div>`;
-    });
+    html += `<div class="alert">⚠️ عندك <b>${lateTasks.length}</b> مهمة متأخرة. لازم تعوّضهم!</div>`;
   }
   
-  // حساب لو التأجيل استمر
-  const daysLeft = Math.ceil((new Date(endDate) - new Date()) / (1000*60*60*24));
   const remaining = state.tasks.filter(t => !t.done).length;
   if (daysLeft > 0 && remaining > 0) {
     const needed = (remaining / daysLeft).toFixed(1);
     const available = state.settings.hours;
-    html += `<div class="note-item" style="border-right-color:#00c6ff">
-      📊 <b>تحليل:</b> فاضل ${remaining} مهمة و ${daysLeft} يوم. 
-      محتاج تخلص <b>${needed}</b> مهمة/يوم. 
-      عندك ${available} ساعة متاحة يومياً. 
-      ${needed > available ? '⚠️ ممكن تحتاج تزود ساعاتك!' : '✅ الخطة ممكنة!'}
+    html += `<div class="note-item" style="border-right-color:var(--gold)">
+      📊 <b>تحليل ذكي:</b> فاضل ${remaining} مهمة و ${daysLeft} يوم.<br>
+      محتاج تخلص <b>${needed}</b> مهمة/يوم.<br>
+      عندك ${available} ساعة يومياً.<br>
+      ${needed > available * 2 ? '⚠️ <span style="color:#c0392b">محتاج تزود ساعاتك أو تقلل المهام!</span>' : '✅ الخطة ممكنة!'}
     </div>`;
   }
   
@@ -605,10 +939,10 @@ function renderPersonalNotes() {
   const el = document.getElementById('personalNotesList');
   if (!el) return;
   if (!state.personalNotes || state.personalNotes.length === 0) {
-    el.innerHTML = '<p style="color:#aaa;font-size:0.9em">مفيش ملاحظات شخصية لسه.</p>';
+    el.innerHTML = '<p style="color:#888;font-size:0.9em">مفيش ملاحظات شخصية لسه.</p>';
     return;
   }
-  el.innerHTML = state.personalNotes.map((n, i) => `
+  el.innerHTML = state.personalNotes.map(n => `
     <div class="note-item">
       <div class="note-date">${n.date}</div>
       <div>${n.text}</div>
@@ -621,11 +955,129 @@ function saveNote() {
   const text = ta.value.trim();
   if (!text) return;
   if (!state.personalNotes) state.personalNotes = [];
-  state.personalNotes.unshift({ text, date: new Date().toLocaleString('ar-EG') });
+  state.personalNotes.unshift({ text, date: new Date().toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' }) });
   ta.value = '';
   save();
   renderPersonalNotes();
   showToast('📝 اتحفظت الملاحظة');
+}
+
+// ================== REPORT ==================
+function renderReport() {
+  const el = document.getElementById('reportContent');
+  if (!el) return;
+  
+  if (!state.settings) {
+    el.innerHTML = '<p style="color:#999">حدد الإعدادات الأول عشان يظهر التقرير.</p>';
+    return;
+  }
+  
+  const totalExplain = state.tasks.filter(t => t.type === 'explain');
+  const totalSolve = state.tasks.filter(t => t.type === 'solve');
+  const totalReview = state.tasks.filter(t => t.type === 'review');
+  
+  const doneExplain = totalExplain.filter(t => t.done).length;
+  const doneSolve = totalSolve.filter(t => t.done).length;
+  const doneReview = totalReview.filter(t => t.done).length;
+  
+  const exPages = totalExplain.reduce((a,t) => a + (t.pages || 0), 0);
+  const soPages = totalSolve.reduce((a,t) => a + (t.pages || 0), 0);
+  const doneExPages = totalExplain.filter(t=>t.done).reduce((a,t) => a + (t.pages || 0), 0);
+  const doneSoPages = totalSolve.filter(t=>t.done).reduce((a,t) => a + (t.pages || 0), 0);
+  
+  el.innerHTML = `
+    <table class="report-table">
+      <thead><tr><th>النوع</th><th>المهام</th><th>خلصت</th><th>الصفحات</th><th>خلصت صفحات</th></tr></thead>
+      <tbody>
+        <tr><td>📖 شرح</td><td>${totalExplain.length}</td><td>${doneExplain}</td><td>${exPages}</td><td>${doneExPages}</td></tr>
+        <tr><td>✍️ حل</td><td>${totalSolve.length}</td><td>${doneSolve}</td><td>${soPages}</td><td>${doneSoPages}</td></tr>
+        <tr><td>🔄 مراجعة</td><td>${totalReview.length}</td><td>${doneReview}</td><td>—</td><td>—</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:15px;padding:12px;background:rgba(212,175,55,0.08);border-radius:10px">
+      <b style="color:var(--gold)">📅 فترة الخطة:</b> من ${state.settings.start} إلى ${state.settings.end}<br>
+      <b style="color:var(--gold)">⏰ الامتحان:</b> ${state.settings.exam}<br>
+      <b style="color:var(--gold)">📄 إجمالي الصفحات:</b> ${exPages + soPages}
+    </div>
+  `;
+  
+  // تطور يوم بيوم
+  const dpEl = document.getElementById('dailyProgressReport');
+  if (!dpEl) return;
+  
+  const byDate = {};
+  state.tasks.forEach(t => {
+    if (!byDate[t.date]) byDate[t.date] = { total: 0, done: 0 };
+    byDate[t.date].total++;
+    if (t.done) byDate[t.date].done++;
+  });
+  
+  const dates = Object.keys(byDate).sort();
+  if (dates.length === 0) {
+    dpEl.innerHTML = '<p style="color:#999">لا توجد بيانات بعد.</p>';
+    return;
+  }
+  
+  dpEl.innerHTML = `<table class="report-table">
+    <thead><tr><th>التاريخ</th><th>المهام</th><th>خلصت</th><th>النسبة</th></tr></thead>
+    <tbody>
+      ${dates.map(d => {
+        const s = byDate[d];
+        const pct = Math.round((s.done/s.total)*100);
+        return `<tr><td>${d}</td><td>${s.total}</td><td>${s.done}</td><td>${pct}%</td></tr>`;
+      }).join('')}
+    </tbody>
+  </table>`;
+}
+
+// ================== WELCOME MODAL ==================
+function checkWelcome() {
+  const today = todayCairo();
+  if (state.lastVisit === today) return;
+  
+  const prevVisit = state.lastVisit;
+  state.lastVisit = today;
+  save();
+  
+  if (!state.settings || state.tasks.length === 0) return;
+  
+  const total = state.tasks.length;
+  const done = state.tasks.filter(t => t.done).length;
+  const exTotal = state.tasks.filter(t => t.type === 'explain').length;
+  const exDone = state.tasks.filter(t => t.type === 'explain' && t.done).length;
+  const soTotal = state.tasks.filter(t => t.type === 'solve').length;
+  const soDone = state.tasks.filter(t => t.type === 'solve' && t.done).length;
+  const revTotal = state.tasks.filter(t => t.type === 'review').length;
+  const revDone = state.tasks.filter(t => t.type === 'review' && t.done).length;
+  
+  document.getElementById('welcomeDate').textContent = new Date().toLocaleDateString('ar-EG', {
+    timeZone: 'Africa/Cairo', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+  
+  document.getElementById('welcomeMsg').textContent = prevVisit ? 'أهلاً بيك تاني! خلينا نشوف إنجازك.' : 'أهلاً بيك أول مرة! يلا نبدأ.';
+  
+  document.getElementById('welcomeStats').innerHTML = `
+    <div class="w-stat"><div class="num">${exDone}/${exTotal}</div><div class="lbl">📖 شرح خلصت</div></div>
+    <div class="w-stat"><div class="num">${soDone}/${soTotal}</div><div class="lbl">✍️ حل خلصت</div></div>
+    <div class="w-stat"><div class="num">${revDone}/${revTotal}</div><div class="lbl">🔄 مراجعة خلصت</div></div>
+    <div class="w-stat"><div class="num">${done}/${total}</div><div class="lbl">✅ إجمالي</div></div>
+  `;
+  
+  const remaining = total - done;
+  let advice = '';
+  if (remaining === 0) advice = '🎉 خلصت كل حاجة! إنت أسطورة يا عمر!';
+  else {
+    const todayTasks = state.tasks.filter(t => t.date === today && !t.done);
+    if (todayTasks.length > 0) advice = `💪 عندك ${todayTasks.length} مهمة النهاردة. يلا نبدأ!`;
+    else advice = `✅ مفيش مهام النهاردة. فاضل ${remaining} مهمة في الخطة.`;
+  }
+  
+  document.getElementById('welcomeAdvice').textContent = advice;
+  document.getElementById('welcomeModal').classList.remove('hidden');
+}
+
+function closeWelcome() {
+  document.getElementById('welcomeModal').classList.add('hidden');
 }
 
 // ================== UI ==================
@@ -641,12 +1093,15 @@ function showToast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(t._timer);
-  t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2800);
 }
 
 function resetAll() {
-  if (!confirm('متأكد؟ هتمسح كل حاجة (الإعدادات + المهام + النقاط)')) return;
-  state = { settings: null, tasks: [], personalNotes: [], achievements: [], lastVisit: null };
+  if (!confirm('متأكد؟ هتمسح كل حاجة (الإعدادات + الملفات + المهام + النقاط)')) return;
+  state = {
+    settings: null, tasks: [], explainPdfs: [], solvePdfs: [],
+    personalNotes: [], achievements: [], lastVisit: null, progressLog: []
+  };
   save();
   location.reload();
 }
@@ -660,17 +1115,22 @@ function init() {
     t.addEventListener('click', () => switchTab(t.dataset.tab));
   });
   
-  // Load settings into inputs
+  // PDF uploads
+  document.getElementById('explainPdfInput').addEventListener('change', e => {
+    handlePdfUpload(Array.from(e.target.files), 'explain');
+    e.target.value = '';
+  });
+  document.getElementById('solvePdfInput').addEventListener('change', e => {
+    handlePdfUpload(Array.from(e.target.files), 'solve');
+    e.target.value = '';
+  });
+  
+  // Load settings
   if (state.settings) {
     document.getElementById('startDate').value = state.settings.start;
     document.getElementById('endDate').value = state.settings.end;
     document.getElementById('examDate').value = state.settings.exam;
     document.getElementById('dailyHours').value = state.settings.hours;
-    const l = state.settings.lessons;
-    document.getElementById('arabicLessons').value = l.arabic;
-    document.getElementById('englishLessons').value = l.english;
-    document.getElementById('historyLessons').value = l.history;
-    document.getElementById('physicsLessons').value = l.physics;
     switchTab('plan');
   } else {
     switchTab('setup');
@@ -678,11 +1138,15 @@ function init() {
   
   renderAll();
   rotateQuote();
-  setInterval(rotateQuote, 10000); // كل 10 ثواني
+  updateCairoClock();
+  
+  setInterval(updateCairoClock, 1000);
   setInterval(renderCountdown, 1000);
+  setInterval(rotateQuote, 12000);
   setInterval(renderSmartNotes, 30000);
   
   checkAchievements();
+  setTimeout(checkWelcome, 500);
 }
 
 document.addEventListener('DOMContentLoaded', init);
